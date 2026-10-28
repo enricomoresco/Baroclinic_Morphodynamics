@@ -189,7 +189,8 @@ Expected output (Sec. IV B): the rms departure of the bed stress at $\epsilon=0.
 uniform bed, 0.26 % with the cumulative part only and 0.023 % on the full first-order bed
 (2.2, 0.76 and 0.10 % at $\epsilon=0.3$); the local mismatch changes sign at 0.94 and 0.91 times the
 amplitude predicted with $\gamma=0.08$, which corresponds to $\gamma=0.074$; with the local part at
-this amplitude, the cumulative mismatch vanishes at 1.01 times the theoretical set-up. The 15 runs of
+this amplitude, the cumulative mismatch vanishes at 1.01 times the theoretical set-up, against 0.966
+for the hydrostatic head alone, i.e. without the frictional correction. The 15 runs of
 the first stage are bit-for-bit identical to those used for the paper.
 
 ![Fig. 3](figures/fig3_roms_equilibrium.png)
