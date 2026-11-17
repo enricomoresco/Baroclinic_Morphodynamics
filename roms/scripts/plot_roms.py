@@ -39,18 +39,18 @@ def main():
     ax[0].axhline(0, color="0.7", lw=0.6)
     ax[0].set_xlabel(r"$x^*$ (km)")
     ax[0].set_ylabel(r"$\tau_b/\tau_{b,\mathrm{ref}}-1$ (%)")
-    ax[0].set_title(r"(a) stress mismatch, $\epsilon=0.1$")
+    ax[0].set_title(r"(a) stress mismatch, $ϵ=0.1$")
     ax[0].set_ylim(-1.0, 2.1)
     ax[0].legend(loc="upper right", handlelength=1.6, borderaxespad=0.2)
 
     for key, mk, c in [("0.1", "o", blue), ("0.3", "s", orange)]:
         e = R["eps"][key]
         ax[1].plot(e["k"], 100 * np.array(e["c_sech2"]) / float(key), mk + "-", color=c, ms=3,
-                   label=rf"$\epsilon={key}$")
+                   label=rf"$ϵ={key}$")
     ax[1].axhline(0, color="0.7", lw=0.6)
     ax[1].axvline(1, color=grey, lw=0.6, ls=":")
     ax[1].set_xlabel(r"$D_1$ / theory")
-    ax[1].set_ylabel(r"local mismatch / $\epsilon$ (%)")
+    ax[1].set_ylabel(r"local mismatch / $ϵ$ (%)")
     ax[1].set_title("(b) local part")
     ax[1].legend(loc="lower right", handlelength=1.6, borderaxespad=0.2, frameon=True,
                  facecolor="white", edgecolor="none", framealpha=1)
@@ -71,7 +71,7 @@ def main():
     c.set_ylim(-0.42, 0.42)
     c.set_xlabel("set-up / theory")
     c.set_ylabel("cumulative mismatch (%)")
-    c.set_title(r"(c) cumulative part, $\epsilon=0.1$")
+    c.set_title(r"(c) cumulative part, $ϵ=0.1$")
     fig.tight_layout(pad=0.3, w_pad=1.5, h_pad=1.0)
     out = REPO / "figures"
     out.mkdir(exist_ok=True)
