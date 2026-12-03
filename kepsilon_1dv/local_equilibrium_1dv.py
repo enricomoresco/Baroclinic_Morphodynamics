@@ -1,4 +1,4 @@
-"""Local equilibrium depth with the friction law of the stratified 1DV k-epsilon model (Sec. IV C of the paper).
+"""Local equilibrium depth with the friction law of the stratified 1DV k-epsilon model (Appendix D of the paper).
 
 Eqs. (9)-(10) of the paper are algebraic at each x:
     sediment:   D = F(delta)^(5/11)

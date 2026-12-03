@@ -10,7 +10,7 @@ The repository reproduces the numerical results and the figures of the paper:
 | Folder | Paper | What it does | Run time |
 |---|---|---|---|
 | [`verification/`](verification) | Sec. III B, Fig. 1 | exact solution of Eqs. (9)–(10) compared with the first-order solution, Eq. (13) | seconds |
-| [`kepsilon_1dv/`](kepsilon_1dv) | Secs. II B, IV A, IV C, V B, Table II, Appendix A, Fig. 2 | one-dimensional vertical k–ε model that tests the friction law, Eq. (7), and its diagnostics | ~25 min |
+| [`kepsilon_1dv/`](kepsilon_1dv) | Secs. II B, IV A, V B, Appendices A and D, Figs. 2 and 6 | one-dimensional vertical k–ε model that tests the friction law, Eq. (7), and its diagnostics | ~25 min |
 | [`roms/`](roms) | Sec. IV B, Appendix B, Fig. 3 | ROMS configuration and analysis of the equilibrium test | ~30 min (2 cores) |
 | [`families/`](families) | Sec. V B, Fig. 4 | first-order response to prescribed salinity distributions, Eq. (14) | seconds |
 | [`olabarrieta/`](olabarrieta) | Sec. VI B, Fig. 5 | analysis of the published simulations of Olabarrieta et al. (2018) | seconds |
@@ -30,9 +30,10 @@ python kepsilon_1dv/run_sensitivity.py         # results/kepsilon_sensitivity.js
 python kepsilon_1dv/run_nudging.py             # Appendix A, results/kepsilon_nudging.json
 python kepsilon_1dv/run_threshold.py           # Sec. IV A and Appendix A, results/kepsilon_threshold.json
 python kepsilon_1dv/exchange_and_bbl.py        # Secs. IV A and V B, results/kepsilon_exchange_bbl.json
-python kepsilon_1dv/local_equilibrium_1dv.py   # Sec. IV C, results/local_equilibrium_1dv.json
+python kepsilon_1dv/local_equilibrium_1dv.py   # Appendix D, results/local_equilibrium_1dv.json
 python kepsilon_1dv/closure_diagnostics.py     # Secs. II B and IV A, results/kepsilon_closures.json
 python kepsilon_1dv/plot_friction_factor.py    # Fig. 2, from results/kepsilon_sweep.json and kepsilon_closures.json
+python kepsilon_1dv/plot_gamma.py              # Fig. 6, gamma for all the closures, from the stored results
 python roms/scripts/plot_roms.py               # Fig. 3 from results/roms_equilibrium.json
 python families/fig4_response.py               # Fig. 4 and the numbers of Sec. V B
 python olabarrieta/make_fig5.py results figures/fig5_olabarrieta.pdf   # Fig. 5 from results/olabarrieta_consistent.npz
@@ -91,8 +92,10 @@ step (checked for $\Delta t=5$, 2.5 and 1.25 s).
   stratified variants, plus the threshold beyond which the stratified runs have no steady state;
 - `run_sensitivity.py`: grid (50, 100, 200 cells), $c_3$, $Pr_t$ and surface mixing length; amplitude of
   the exchange flow at $\delta=-0.1$;
-- `plot_friction_factor.py`: Fig. 2, the friction factor of `run_sweep.py` in panel (a) and the k–ε
-  response at $\delta=-0.2$ of `closure_diagnostics.py` in panels (b) and (c);
+- `plot_friction_factor.py`: Fig. 2, the friction factor of `run_sweep.py` with the analytical laws of
+  `closure_diagnostics.py` and the linear law with the ROMS value of $\gamma$;
+- `plot_gamma.py`: Fig. 6 (Appendix D), $\gamma$ for all the closures (eddy viscosities of fixed shape, mixing length,
+  k–ε neutral, nudged and stratified, ROMS), from the stored results;
 - `run_nudging.py`: relaxation of the salinity towards the depth average, $-S'/\tau_n$ (argument `tau_n`
   of `run()`), which mimics the nudging of the ROMS runs (Appendix A);
 - `run_threshold.py`: end of the stratified branch, with integrations of $5\times10^5$ and $6\times10^5$ s
@@ -101,9 +104,9 @@ step (checked for $\Delta t=5$, 2.5 and 1.25 s).
   coefficient (Sec. V B), and height of the bottom boundary layer compared with the scaling of
   Stacey and Ralston (2005) (Sec. IV A);
 - `local_equilibrium_1dv.py`: local equilibrium depth with the stratified $F(\delta)$ of `run_sweep.py`
-  in place of Eq. (7) (Sec. IV C);
+  in place of Eq. (7) (Appendix D);
 - `closure_diagnostics.py`: why, without stratification, $\gamma$ depends on the closure (Secs. II B and
-  IV A, Table II, Appendix A). It compares an eddy viscosity of parabolic shape scaled by the bed friction
+  IV A, Appendices A and D, Fig. 6). It compares an eddy viscosity of parabolic shape scaled by the bed friction
   velocity, a mixing length that lets the eddy viscosity follow the local stress, and the k–ε model, in
   which the length scale adapts as well, and tests the k–ε result against the constants of the ε equation.
 
@@ -134,6 +137,8 @@ velocity changes by 0.02 %, against 0.81 % with the barotropic length scale. $|\
 $\sigma_\varepsilon=1.1$, 1.3 and 1.5, with $c_1$ adjusted to keep $\kappa=0.41$.
 
 ![Fig. 2](figures/fig2_friction_factor.png)
+
+![Fig. 6](figures/fig_gamma.png)
 
 ## 3. ROMS equilibrium test (`roms/`)
 
@@ -192,7 +197,7 @@ and 8 % at $\epsilon=0.5$; on the full first-order bed it departs from that of t
 0.1 % and 0.5 %. The local mismatch changes sign at 0.93, 0.91 and 0.89 times the amplitude predicted
 with $\gamma=0.08$ ($\epsilon=0.1$, 0.3, 0.5); with the local part at this amplitude, the cumulative
 mismatch vanishes at 0.98, 0.99 and 1.00 times the theoretical set-up, against 0.966 for the
-hydrostatic head alone, i.e. without the frictional correction (Table IV). Fig. 3 shows the run at
+hydrostatic head alone, i.e. without the frictional correction (Table III). Fig. 3 shows the run at
 $\epsilon=0.3$ on the bed with both parts at these amplitudes: the bed stress is uniform within 0.1 %,
 the water level rises by 23 cm (theory 24 cm), the channel shoals by 10 cm (theory 11 cm) and the
 depth-averaged velocity increases by 1.0 % (theory 1.1 %). The slope of the
