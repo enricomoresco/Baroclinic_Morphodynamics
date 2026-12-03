@@ -20,6 +20,19 @@ J = 2                                   # middle row of the three-row channel
 WINDOW = (5e3, 95e3)                    # fitting window (m from the sea boundary)
 KS = [-1.0, 0.0, 0.5, 1.0, 1.5, 2.0]    # local depth change imposed, in units of the theory
 SETUP_FACTORS = [0.6, 0.8, 1.0, 1.2, 1.4]
+EPS_LIST = (0.1, 0.3, 0.5)              # epsilon of the stage-1 runs
+SETUP_EPS = (0.1, 0.3, 0.5)             # epsilon of the set-up scans
+FIG_EPS = 0.3                           # epsilon of Fig. 3: run on the bed on which ROMS gives a uniform stress
+
+
+def equilibrium_name(eps=None):
+    """Run on the ROMS equilibrium bed: local and cumulative parts at their zero-crossing amplitudes."""
+    return f"eq_{tag(FIG_EPS if eps is None else eps)}_equilibrium"
+
+
+def setup_name(eps, f):
+    """Run name of the set-up scan; eps = 0.1 keeps the names of the first version."""
+    return f"setup_{f:.1f}" if abs(eps - 0.1) < 1e-9 else f"setup_{tag(eps)}_{f:.1f}"
 
 
 def amplitudes(eps, gamma=GAMMA_REF):
@@ -44,11 +57,11 @@ def is_done(run, runs=RUNS):
     return log.exists() and "ROMS: DONE" in log.read_text(errors="ignore")
 
 
-def run_roms(name, eps, AD, Ah, exe, runs=RUNS, force=False):
+def run_roms(name, eps, AD, Ah, exe, runs=RUNS, force=False, mouth="level"):
     """Create the run directory and run ROMS (serial executable reading roms.in from stdin)."""
     if is_done(name, runs) and not force:
         return name
-    run, _ = make_run(name, eps, AD, Ah, days=3.0, out_days=0.5, runs_dir=runs)
+    run, _ = make_run(name, eps, AD, Ah, days=3.0, out_days=0.5, runs_dir=runs, mouth=mouth)
     with open(run / "roms.in") as fin, open(run / "log.txt", "w") as fout:
         subprocess.run([str(exe)], stdin=fin, stdout=fout, stderr=subprocess.STDOUT, cwd=run, check=False)
     if not is_done(name, runs):

@@ -1,10 +1,11 @@
 """Fig. 3 of the paper from results/roms_equilibrium.json (written by analyse.py).
 
-(a) departure of the bed stress from the barotropic twin at eps = 0.1 on the three beds;
-(b) amplitude of the local (sech^2) mismatch against the imposed local depth change;
-(c) amplitude of the cumulative (tanh) mismatch against the imposed set-up, with its zero crossing,
-    the theoretical set-up and the hydrostatic head alone, i.e. the set-up without its frictional
-    correction gamma/(2 + p).
+ROMS against the first-order theory at eps = 0.3, along the channel:
+(a) rise of the bed and of the water level above the uniform flow (cm);
+(b) change of the depth-averaged velocity and of the bed stress (%).
+One legend: line = theory, circles = ROMS; colour = quantity.
+ROMS: the run on the bed on which the bed stress computed by ROMS is uniform (equilibrium_name()),
+with the non-Boussinesq depth anomaly removed (Appendix B). Theory: first-order solution, gamma = 0.08.
 Writes figures/fig3_roms_equilibrium.(pdf|png).
 """
 import json
@@ -13,73 +14,76 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
-from roms_tools import GAMMA_REF, P, REPO, RESULTS
+from roms_tools import ELL, REPO, RESULTS, XS
 
 
 def main():
     R = json.loads((RESULTS / "roms_equilibrium.json").read_text())
+    F = R["figure"]
     cm = 1 / 2.54
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "xtick.labelsize": 8,
                          "ytick.labelsize": 8, "legend.fontsize": 8, "legend.frameon": False,
                          "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6,
-                         "lines.linewidth": 1.4, "pdf.fonttype": 42, "axes.titlelocation": "left",
+                         "lines.linewidth": 1.0, "pdf.fonttype": 42, "axes.titlelocation": "left",
                          "axes.titlepad": 3})
-    blue, orange, grey, dark = "#1d4e89", "#c2410c", "0.55", "0.15"
-    # (a) across the top, (b) and (c) below, so that the two scans can be read
-    fig = plt.figure(figsize=(13.9 * cm, 10.0 * cm))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15])
-    ax = [fig.add_subplot(gs[0, :]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])]
+    blue, brown, dark, red, band = "#1d4e89", "#8c5a2b", "0.15", "#b2182b", "0.93"
+    xr, xu = np.array(F["x_r_km"]), np.array(F["x_u_km"])
+    ro, th = F["roms"], F["theory"]
+    win = R["window_km"]                              # ROMS shown over the window of the fits, 5-95 km
+    pts1 = np.arange(win[0] + 1.0, win[1] + 0.1, 4.0)  # every 4 km from 6 km: bed, velocity
+    pts2 = pts1[:-1] + 2.0                             # interleaved, from 8 km: water level, bed stress
+    near = lambda x, pts: np.array([np.argmin(np.abs(x - q)) for q in pts])
+    mk = dict(ls="none", marker="o", ms=3.6, mfc="white", mew=1.0)
 
-    x = np.array(R["x_km"])
-    e1 = R["eps"]["0.1"]
-    for nm, c, ls, lab in [("flat", grey, "-", "uniform bed"), ("k+0.0", blue, "--", "cumulative"),
-                           ("k+1.0", orange, "-", "first order")]:
-        ax[0].plot(x, 100 * np.array(e1["departure"][nm]), color=c, ls=ls, label=lab)
-    ax[0].axhline(0, color="0.7", lw=0.6)
-    ax[0].set_xlabel(r"$x^*$ (km)")
-    ax[0].set_ylabel(r"$\tau_b/\tau_{b,\mathrm{ref}}-1$ (%)")
-    ax[0].set_title(r"(a) stress mismatch, $ϵ=0.1$")
-    ax[0].set_ylim(-1.0, 2.1)
-    ax[0].legend(loc="upper right", handlelength=1.6, borderaxespad=0.2)
+    fig, ax = plt.subplots(2, 1, sharex=True, figsize=(13.9 * cm, 9.8 * cm),
+                           gridspec_kw=dict(height_ratios=[1.9, 1.0]))
+    for a in ax:
+        a.axvspan((XS - ELL) / 1e3, (XS + ELL) / 1e3, color=band, lw=0, zorder=0)
+        a.axhline(0, color="0.6", lw=0.6, zorder=1)
 
-    for key, mk, c in [("0.1", "o", blue), ("0.3", "s", orange)]:
-        e = R["eps"][key]
-        ax[1].plot(e["k"], 100 * np.array(e["c_sech2"]) / float(key), mk + "-", color=c, ms=3,
-                   label=rf"$ϵ={key}$")
-    ax[1].axhline(0, color="0.7", lw=0.6)
-    ax[1].axvline(1, color=grey, lw=0.6, ls=":")
-    ax[1].set_xlabel(r"$D_1$ / theory")
-    ax[1].set_ylabel(r"local mismatch / $ϵ$ (%)")
-    ax[1].set_title("(b) local part")
-    ax[1].legend(loc="lower right", handlelength=1.6, borderaxespad=0.2, frameon=True,
-                 facecolor="white", edgecolor="none", framealpha=1)
+    # (a) bed and water level
+    a = ax[0]
+    a.plot(xr, 100 * np.array(th["bed_m"]), color=brown)
+    i = near(xr, pts1); a.plot(xr[i], 100 * np.array(ro["bed_m"])[i], color=brown, **mk)
+    a.plot(xr, 100 * np.array(th["surface_m"]), color=blue)
+    i = near(xr, pts2); a.plot(xr[i], 100 * np.array(ro["surface_m"])[i], color=blue, **mk)
+    a.text(XS / 1e3, 29.5, "salinity transition", color="0.45", ha="center")
+    a.set_ylim(-3, 32)
+    a.set_ylabel("rise above uniform flow (cm)")
+    a.set_title("(a)")
 
-    s = R["setup_scan"]
-    zero = s["zero_crossing"]
-    head = 1.0 / (1.0 + GAMMA_REF / (2.0 + P))     # hydrostatic head, in units of the theoretical set-up
-    c = ax[2]
-    c.axhline(0, color="0.7", lw=0.6)
-    c.axvline(1, color=grey, lw=0.6, ls=":")
-    c.axvline(head, color=grey, lw=0.8, ls="-.")
-    c.plot(s["factor"], 100 * np.array(s["c_tanh"]), "o-", color=blue, ms=3)
-    c.plot([zero], [0], "o", ms=5, mfc="white", mec=dark, mew=1.0, zorder=5)
-    c.annotate(f"{zero:.2f}", (zero, 0), xytext=(6, -10), textcoords="offset points", color=dark)
-    c.text(1.0 + 0.012, 0.33, "theory", color=dark, va="center")
-    c.text(head - 0.012, 0.33, "hydrostatic\nhead", color=dark, va="center", ha="right")
-    c.set_xlim(0.55, 1.45)
-    c.set_ylim(-0.42, 0.42)
-    c.set_xlabel("set-up / theory")
-    c.set_ylabel("cumulative mismatch (%)")
-    c.set_title(r"(c) cumulative part, $ϵ=0.1$")
-    fig.tight_layout(pad=0.3, w_pad=1.5, h_pad=1.0)
+    # (b) depth-averaged velocity and bed stress
+    b = ax[1]
+    b.plot(xu, 100 * np.array(th["velocity"]), color=dark)
+    i = near(xu, pts1); b.plot(xu[i], 100 * np.array(ro["velocity"])[i], color=dark, **mk)
+    b.plot([0, 100], [0, 0], color=red)                # theory: bed stress uniform at equilibrium
+    i = near(xu, pts2); b.plot(xu[i], 100 * np.array(ro["stress"])[i], color=red, **mk)
+    b.set_ylim(-0.3, 1.35)
+    b.set_ylabel("change (%)")
+    b.set_xlabel("distance from the mouth (km)")
+    b.set_xlim(0, 100)
+    b.set_title("(b)")
+
+    # one legend: line style for theory and ROMS, colour for the quantity
+    handles = [Line2D([], [], color=dark, label="theory"),
+               Line2D([], [], color=dark, **mk, label="ROMS"),
+               Patch(color=brown, label="bed"), Patch(color=blue, label="water level"),
+               Patch(color=dark, label="velocity"), Patch(color=red, label="bed stress")]
+    fig.legend(handles=handles, loc="upper center", ncol=6, handlelength=1.5, handleheight=0.7,
+               columnspacing=1.3, bbox_to_anchor=(0.5, 1.0), frameon=False)
+
+    fig.tight_layout(pad=0.3, h_pad=0.8, rect=(0, 0, 1, 0.94))
+    fig.align_ylabels(ax)
     out = REPO / "figures"
     out.mkdir(exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"fig3_roms_equilibrium.{ext}", dpi=300,
                     metadata={"CreationDate": None} if ext == "pdf" else {})
-    print(f"written: figures/fig3_roms_equilibrium.pdf/.png  (set-up zero crossing {zero:.4f}, "
-          f"hydrostatic head {head:.4f} of the theoretical set-up)")
+    print(f"written: figures/fig3_roms_equilibrium.pdf/.png  (eps {F['eps']:g}: local part {F['k_local']:.3f}, "
+          f"set-up {F['f_setup']:.3f} times the theory)")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ The repository reproduces the numerical results and the figures of the paper:
 |---|---|---|---|
 | [`verification/`](verification) | Sec. III B, Fig. 1 | exact solution of Eqs. (9)–(10) compared with the first-order solution, Eq. (13) | seconds |
 | [`kepsilon_1dv/`](kepsilon_1dv) | Secs. II B, IV A, IV C, V B, Table II, Appendix A, Fig. 2 | one-dimensional vertical k–ε model that tests the friction law, Eq. (7), and its diagnostics | ~25 min |
-| [`roms/`](roms) | Sec. IV B, Appendix B, Fig. 3 | ROMS configuration and analysis of the equilibrium test | ~20 min (2 cores) |
+| [`roms/`](roms) | Sec. IV B, Appendix B, Fig. 3 | ROMS configuration and analysis of the equilibrium test | ~30 min (2 cores) |
 | [`families/`](families) | Sec. V B, Fig. 4 | first-order response to prescribed salinity distributions, Eq. (14) | seconds |
 | [`olabarrieta/`](olabarrieta) | Sec. VI B, Fig. 5 | analysis of the published simulations of Olabarrieta et al. (2018) | seconds |
 
@@ -139,10 +139,12 @@ $\sigma_\varepsilon=1.1$, 1.3 and 1.5, with $c_1$ adjusted to keep $\kappa=0.41$
 
 A straight channel 100 km long and 300 m wide, 20 terrain-following levels, k–ε closure of the generic
 length-scale formulation with Kantha–Clayson stability functions, logarithmic bed drag with
-$z_0=1$ mm, no tide, river velocity 1 m/s. Salinity is nudged, on a time scale of 86 s, to a
+$z_0=1$ mm, no tide, river velocity 1 m/s imposed at the landward boundary. At the mouth a Flather
+condition on the discharge, with a Chapman condition on the free surface, holds the mean sea level at
+zero, as in the theory. Salinity is nudged, on a time scale of 86 s, to a
 hyperbolic-tangent profile with 30 psu at the sea, centred at 50 km, half-width 15 km; the residual
 bottom–surface salinity difference is below 0.02 psu. The haline contraction coefficient is set to give
-$\epsilon=0.1$ and $0.3$, and to zero in the barotropic twin.
+$\epsilon=0.1$, $0.3$ and $0.5$, and to zero in the barotropic twin.
 
 With bed-load (Meyer-Peter and Müller) transport, a bed profile is a morphodynamic equilibrium if and
 only if the bed stress it produces is uniform. The test therefore imposes the bed predicted by the theory
@@ -159,7 +161,7 @@ Contents:
   listed in [`roms/CHANGES.md`](roms/CHANGES.md);
 - `build_roms.sh`: the ROMS build script, set for a serial gfortran build;
 - `scripts/make_run.py`: writes the input files of one run from the ROMS templates;
-- `scripts/run_equilibrium_test.py`: the 20 runs of the test;
+- `scripts/run_equilibrium_test.py`: the 38 runs of the test;
 - `scripts/analyse.py`: all ROMS numbers of the paper, `results/roms_equilibrium.json`;
 - `scripts/plot_roms.py`: Fig. 3.
 
@@ -185,13 +187,22 @@ python plot_roms.py
 Each run simulates 3 days and takes one to two minutes on one core. The NetCDF output (about 20 MB
 per run) is written to `roms/runs/` and is not part of the repository.
 
-Expected output (Sec. IV B): the rms departure of the bed stress at $\epsilon=0.1$ is 0.73 % on the
-uniform bed, 0.26 % with the cumulative part only and 0.023 % on the full first-order bed
-(2.2, 0.76 and 0.10 % at $\epsilon=0.3$); the local mismatch changes sign at 0.94 and 0.91 times the
-amplitude predicted with $\gamma=0.08$, which corresponds to $\gamma=0.074$; with the local part at
-this amplitude, the cumulative mismatch vanishes at 1.01 times the theoretical set-up, against 0.966
-for the hydrostatic head alone, i.e. without the frictional correction. The 15 runs of
-the first stage are bit-for-bit identical to those used for the paper.
+Expected output (Sec. IV B): on the uniform bed the bed stress drops by up to 1.6 % at $\epsilon=0.1$
+and 8 % at $\epsilon=0.5$; on the full first-order bed it departs from that of the twin by less than
+0.1 % and 0.5 %. The local mismatch changes sign at 0.93, 0.91 and 0.89 times the amplitude predicted
+with $\gamma=0.08$ ($\epsilon=0.1$, 0.3, 0.5); with the local part at this amplitude, the cumulative
+mismatch vanishes at 0.98, 0.99 and 1.00 times the theoretical set-up, against 0.966 for the
+hydrostatic head alone, i.e. without the frictional correction (Table IV). Fig. 3 shows the run at
+$\epsilon=0.3$ on the bed with both parts at these amplitudes: the bed stress is uniform within 0.1 %,
+the water level rises by 23 cm (theory 24 cm), the channel shoals by 10 cm (theory 11 cm) and the
+depth-averaged velocity increases by 1.0 % (theory 1.1 %). The slope of the
+friction law on the uniform bed, compared with the twin at the same depth, is $\gamma=0.077$ at
+$\epsilon=0.1$ (Appendix B).
+
+The first version of the test clamped the discharge at both ends, as the ROMS `ESTUARY_TEST` case does.
+The volume of water is then conserved and the level at the mouth drifts with the imposed bed (by 5 cm on
+the uniform bed at $\epsilon=0.1$), which biases the set-up estimate by about 3 %;
+`python make_run.py NAME EPS --mouth volume` writes a run with that boundary condition.
 
 ![Fig. 3](figures/fig3_roms_equilibrium.png)
 

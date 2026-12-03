@@ -7,6 +7,8 @@ EPS   peak ratio of baroclinic to barotropic pressure gradient in the uniform fl
       epsilon in Eq. (11) of the paper (0 gives the barotropic twin)
 --AD  amplitude (m) of the local depth reduction imposed on the bed, sech^2 shape
 --Ah  half of the cumulative rise (m) of bed and free surface, tanh shape
+--mouth  level (default): Flather condition on the discharge at the mouth, mean sea level held at zero;
+         volume: discharge clamped at both ends (first version of the test)
 
 The ROMS input files are generated from the templates distributed with ROMS
 (ROMS/External/roms_estuary_test.in and sediment_estuary_test.in), changing only
@@ -65,7 +67,11 @@ def roms_src(arg):
 
 
 def make_run(name, eps, AD=0.0, Ah=0.0, days=3.0, out_days=0.5, dt=30.0, tnudg=0.001,
-             roms_dir=None, runs_dir=None):
+             roms_dir=None, runs_dir=None, mouth="level"):
+    """mouth = "level": Flather condition on the discharge at the mouth, so that the mean sea level
+    there is held at zero (Chapman condition on the free surface), as in the theory;
+    mouth = "volume": discharge clamped at both ends (first version of the test), so that the volume
+    of water is conserved and the level at the mouth adjusts."""
     src = roms_src(roms_dir) / "ROMS" / "External"
     run = Path(runs_dir or HERE / "runs") / name
     run.mkdir(parents=True, exist_ok=True)
@@ -79,6 +85,7 @@ def make_run(name, eps, AD=0.0, Ah=0.0, days=3.0, out_days=0.5, dt=30.0, tnudg=0
         "VARNAME": str(src / "varinfo.yaml"),
         "NCS": "0", "NNS": "1",
         "LBC(isTvar)": "Cla     Clo     Cla     Clo \\",
+        "LBC(isUbar)": ("Fla" if mouth == "level" else "Cla") + "     Clo     Cla     Clo",
         "NTIMES": str(nt), "DT": "%.1fd0" % dt, "NDTFAST": "20",
         "NRST": str(nt), "NHIS": str(nout), "NAVG": str(nout), "NDEFHIS": "0", "NDEFAVG": "0",
         "Zob": "%gd0" % ZOB,
@@ -106,7 +113,7 @@ def make_run(name, eps, AD=0.0, Ah=0.0, days=3.0, out_days=0.5, dt=30.0, tnudg=0
         t = setkey(t, k, v)
     (run / "sediment.in").write_text(t)
 
-    prm = dict(eps=eps, scoef=sc, s0=S0, D0=D0, SSEA=SSEA, XS=XS, ELL=ELL, AD=AD, Ah=Ah)
+    prm = dict(eps=eps, scoef=sc, s0=S0, D0=D0, SSEA=SSEA, XS=XS, ELL=ELL, AD=AD, Ah=Ah, mouth=mouth)
     (run / "params.json").write_text(json.dumps(prm, indent=1))
     return run, prm
 
@@ -117,10 +124,14 @@ if __name__ == "__main__":
     p.add_argument("eps", type=float)
     p.add_argument("--AD", type=float, default=0.0)
     p.add_argument("--Ah", type=float, default=0.0)
+    p.add_argument("--mouth", choices=("level", "volume"), default="level",
+                   help="level: mean sea level held at zero at the mouth (Flather); "
+                        "volume: discharge clamped at both ends, first version of the test")
     p.add_argument("--days", type=float, default=3.0)
     p.add_argument("--out-days", type=float, default=0.5)
     p.add_argument("--roms-src", default=None)
     p.add_argument("--runs-dir", default=None)
     a = p.parse_args()
-    run, prm = make_run(a.name, a.eps, a.AD, a.Ah, a.days, a.out_days, roms_dir=a.roms_src, runs_dir=a.runs_dir)
+    run, prm = make_run(a.name, a.eps, a.AD, a.Ah, a.days, a.out_days, roms_dir=a.roms_src, runs_dir=a.runs_dir,
+                        mouth=a.mouth)
     print(run, "SCOEF=%.4e  s0=%.4e" % (prm["scoef"], prm["s0"]))
