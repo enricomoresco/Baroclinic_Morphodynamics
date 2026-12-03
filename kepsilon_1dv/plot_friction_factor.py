@@ -1,12 +1,10 @@
-"""Fig. 2 of the paper.
+"""Fig. 2 of the paper: friction factor F(delta).
 
-(a) Friction factor F(delta) from Eq. (7), the 1DV k-epsilon model and ROMS. Reads
-    results/kepsilon_sweep.json (run_sweep.py) and, if present, results/roms_equilibrium.json
-    (roms/scripts/analyse.py) for the ROMS value of gamma.
-(b, c) Response of the neutral k-epsilon model at delta = -0.2, relative to the barotropic run with
-    the same bed stress: change of the turbulent length scale and of the local friction velocity
-    (tau/rho0)^(1/2), and change of the velocity, also with the length scale held at its barotropic
-    profile. Reads results/kepsilon_closures.json (closure_diagnostics.py).
+Eq. (7) with linear and parabolic eddy viscosity, the 1DV k-epsilon model without and with
+stratification and the linear law with the ROMS value of gamma. The shaded band marks the stratified runs without steady state; the top axis gives the horizontal
+Richardson number Ri_x = 2|delta|/(1 + delta).
+Reads results/kepsilon_sweep.json (run_sweep.py), results/kepsilon_threshold.json and, if present,
+results/roms_equilibrium.json (roms/scripts/analyse.py).
 Writes figures/fig2_friction_factor.(pdf|png).
 """
 import json
@@ -30,74 +28,50 @@ def main():
     sw = json.loads((ROOT / "results" / "kepsilon_sweep.json").read_text())
     roms_file = ROOT / "results" / "roms_equilibrium.json"
     g_roms = json.loads(roms_file.read_text())["eps"]["0.1"]["gamma_local"] if roms_file.exists() else 0.074
-    closures_file = ROOT / "results" / "kepsilon_closures.json"
-    if not closures_file.exists():
-        raise SystemExit("results/kepsilon_closures.json not found: run kepsilon_1dv/closure_diagnostics.py first")
-    ke = json.loads(closures_file.read_text())["k_epsilon"]
     d_max = sw["runaway_threshold"]["last_steady"]
+    # refined threshold runs: steady branch close to the limit and first run without steady state
+    th = json.loads((ROOT / "results" / "kepsilon_threshold.json").read_text())["runs"]
+    extra = [(r["delta"], r["F_6e5"]) for r in th if r["steady"]]
+    d_run = max(r["delta"] for r in th if not r["steady"])
 
-    # same style as Fig. 1 (verification/run_verification.py): 13.9 cm wide, 8-pt fonts
     cm = 1 / 2.54
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "xtick.labelsize": 8,
                          "ytick.labelsize": 8, "legend.fontsize": 8, "legend.frameon": False,
                          "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6,
-                         "lines.linewidth": 1.4, "pdf.fonttype": 42, "axes.titlelocation": "left",
-                         "axes.titlepad": 3})
+                         "lines.linewidth": 1.4, "pdf.fonttype": 42})
     blue, orange, grey, dark = "#1d4e89", "#c2410c", "0.55", "0.15"
-    fig, ax = plt.subplots(1, 3, figsize=(13.9 * cm, 5.0 * cm), gridspec_kw={"width_ratios": [1.3, 1, 1]})
+    fig, a = plt.subplots(figsize=(10.0 * cm, 7.2 * cm))
 
-    # (a) friction factor
-    a = ax[0]
-    dd = np.linspace(d_max, 0, 200)
-    a.fill_between(dd, F_analytical(dd, ALPHA["linear"]), F_analytical(dd, ALPHA["parabolic"]),
-                   color=grey, alpha=0.35, lw=0, label="analytical")
+    a.axvspan(-0.36, d_run, color="0.92", lw=0)
+    a.text(d_run - 0.013, 0.855, "no steady state", rotation=90, ha="center", va="center", color=dark, fontsize=7)
+    dd = np.linspace(d_run, 0, 200)
+    a.plot(dd, F_analytical(dd, ALPHA["linear"]), color=grey, lw=1.4, label="analytical, linear viscosity")
+    a.plot(dd, F_analytical(dd, ALPHA["parabolic"]), "-.", color=grey, lw=1.4,
+           label="analytical, parabolic viscosity")
     for name, mk, c, lab in [("neutral", "o-", blue, r"$k$–$\varepsilon$, neutral"),
                              ("stratified", "s-", orange, r"$k$–$\varepsilon$, stratified")]:
-        rows = [r for r in sw["cases"][name] if r["delta"] >= d_max]
-        a.plot([r["delta"] for r in rows], [r["F"] for r in rows], mk, color=c, ms=2.5, lw=1.2, label=lab)
+        pts = sorted([(r["delta"], r["F"]) for r in sw["cases"][name] if r["delta"] >= d_max]
+                     + (extra if name == "stratified" else []))
+        a.plot([p[0] for p in pts], [p[1] for p in pts], mk, color=c, ms=2.5, lw=1.2, label=lab)
     dr = np.linspace(-0.3, 0, 10)
     a.plot(dr, 1 + g_roms * dr, "--", color=dark, lw=1.0, label="ROMS")
-    a.set_xlim(-0.33, 0.005)
+    a.set_xlim(-0.36, 0.005)
     a.set_ylim(0.70, 1.01)
     a.set_xticks([-0.3, -0.2, -0.1, 0])
     a.set_xlabel(r"$\delta$")
     a.set_ylabel(r"$F=\tau_b/(\rho_0 c_{f}\bar u^2)$")
-    a.set_title("(a) friction factor")
-    a.legend(loc="lower right", handlelength=1.5, borderaxespad=0.1, labelspacing=0.25)
-
-    # (b, c) neutral k-epsilon response at equal bed stress
-    zeta = np.array(ke["profiles"]["zeta"])
-    ustar_change = 100 * (np.sqrt(np.array(ke["profiles"]["stress_ratio"])) - 1)
-    length_change = 100 * (np.array(ke["profiles"]["length_scale_ratio"]) - 1)
-    du = np.array(ke["profiles"]["velocity_change_percent"])
-    du_fixed = np.array(ke["profiles"]["velocity_change_fixed_length_scale_percent"])
-    b, c = ax[1], ax[2]
-    # curves labelled directly, in their colours (positions in data units, for delta = -0.2)
-    b.plot(length_change, zeta, color=blue)
-    b.plot(ustar_change, zeta, "--", color=dark, lw=1.0)
-    b.text(4.2, 0.12, "length scale", color=blue, va="center")
-    b.text(5.6, 0.86, r"$(\tau/\rho_0)^{1/2}$", color=dark, va="center")
-    b.set_xlabel("change (%)")
-    b.set_ylabel(r"$\zeta=z^*/D^*$")
-    b.set_title("(b) turbulence")
-    c.axvline(0, color=grey, lw=0.6)
-    c.plot(du, zeta, color=blue)
-    c.plot(du_fixed, zeta, "--", color=dark, lw=1.0)
-    c.text(0.70, 0.86, r"$k$–$\varepsilon$", color=blue, va="center")
-    c.text(0.55, 0.14, "fixed length\nscale", color=dark, va="center")
-    c.set_xlabel(r"$\Delta u/\bar u$ (%)")
-    c.set_title("(c) velocity")
-    for p in (b, c):
-        p.set_ylim(0, 1)
-        p.set_yticks([0, 0.5, 1])
-    fig.tight_layout(pad=0.3, w_pad=1.0)
+    a.legend(loc="lower right", handlelength=2.2, borderaxespad=0.1, labelspacing=0.3)
+    top = a.secondary_xaxis("top", functions=(lambda d: -2 * d / (1 + d), lambda r: -r / (2 + r)))
+    top.set_xticks([0.1, 0.25, 0.5, 1])
+    top.set_xticklabels(["0.1", "0.25", "0.5", "1"])
+    top.set_xlabel(r"horizontal Richardson number $\mathrm{Ri}_x$")
+    fig.tight_layout(pad=0.3)
     (ROOT / "figures").mkdir(exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(ROOT / "figures" / f"fig2_friction_factor.{ext}", dpi=300,
                     metadata={"CreationDate": None} if ext == "pdf" else {})
     print(f"written: figures/fig2_friction_factor.pdf/.png  (ROMS gamma = {g_roms:.3f}; "
-          f"depth-averaged velocity change {ke['depth_mean_change_percent']:+.3f} %, "
-          f"{ke['depth_mean_change_fixed_length_scale_percent']:+.3f} % with fixed length scale)")
+          f"no steady state with stratification beyond delta = {d_run})")
 
 
 if __name__ == "__main__":
