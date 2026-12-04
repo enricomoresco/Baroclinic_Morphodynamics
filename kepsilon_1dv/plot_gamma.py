@@ -72,14 +72,11 @@ def main():
             txt, top = f"{rng[0]:.2f}–{rng[1]:.2f}", rng[1]
         ax.text(xx, top + 0.006, txt, ha="center", va="bottom", color=ink)
     ax.axhline(HIGH_END, color=ink, lw=0.8, ls="--", zorder=1)
-    ax.text(x[0] - 0.4, HIGH_END + 0.006, "high-end value used in Sec. V", ha="left", va="bottom", color=ink)
-    # what moves gamma within each group, below the bar labels
-    for xs, head, trend in [(x[:4], "Without stratification", r"$\gamma$ falls as the turbulence adapts"),
-                            (x[4:], "With stratification", r"$\gamma$ grows with the stratification")]:
+    ax.text(x[0] - 0.4, HIGH_END + 0.006, "upper value used in Sec. V", ha="left", va="bottom", color=ink)
+    # group labels below the bar labels
+    for xs, head in [(x[:4], "Without stratification"), (x[4:], "With stratification")]:
         ax.annotate(head, xy=(xs.mean(), 0), xycoords=("data", "axes fraction"), xytext=(0, -38),
                     textcoords="offset points", ha="center", va="top", color=ink, fontweight="bold")
-        ax.annotate(trend, xy=(xs.mean(), 0), xycoords=("data", "axes fraction"), xytext=(0, -49),
-                    textcoords="offset points", ha="center", va="top", color=ink)
     ax.set_xticks(x)
     ax.set_xticklabels([r[0] for r in rows])
     ax.tick_params(axis="x", length=0)
