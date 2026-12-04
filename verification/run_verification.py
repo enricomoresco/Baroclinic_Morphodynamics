@@ -4,8 +4,9 @@ Solves Eqs. (9)-(10) exactly for a hyperbolic-tangent density transition and com
 the result with the first-order solution, Eq. (13), for 0.005 <= eps <= 0.5 and both
 eddy-viscosity shapes. Reference river: D = 10 m, z0 = 1 mm, so Lambda = ln(D/z0) = 9.21.
 
-Fig. 1 shows the first-order solution for eps = 0.2 and gamma = 0.25, the value of the
-stratified 1DV k-epsilon model (Sec. IV A), which gives a clearly visible depth change.
+Fig. 1 shows the first-order solution for eps = 0.5, the largest value tested, and
+gamma = 0.25, the value of the stratified 1DV k-epsilon model (Sec. IV A), which gives a
+clearly visible depth change.
 
 Output: results/verification.json and figures/fig1_verification.(pdf|png).
 Run time: a few seconds.
@@ -20,7 +21,7 @@ from equilibrium_model import closure, first_order, solve_full
 ROOT = Path(__file__).resolve().parents[1]
 LAMBDA = np.log(10.0 / 1e-3)
 EPS = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5]
-EPS_FIG = 0.2
+EPS_FIG = 0.5
 GAMMA_FIG = 0.25
 
 # density transition rho ~ 1 - tanh((x - 1)/0.25); G = normalized gradient, min(G) = -1
@@ -71,6 +72,11 @@ def plot():
                          "lines.linewidth": 1.4, "pdf.fonttype": 42, "axes.titlelocation": "left",
                          "axes.titlepad": 3})
     blue, brown, dark, water = "#1d4e89", "#8c5a2b", "0.15", "#dce9f5"
+
+    def step(v):                                    # largest 1, 2 or 5 times a power of 10 <= v
+        p = 10.0 ** np.floor(np.log10(v))
+        return max(m * p for m in (1, 2, 5) if m * p <= v)
+
     e = EPS_FIG
     D1, h1, eta1 = first_order(x, G, GAMMA_FIG)
     print(f"Fig. 1: largest depth change {100 * e * D1.min():.2f} %, set-up {e * h1[-1]:.3f} of the depth")
@@ -108,7 +114,7 @@ def plot():
     bb = b.twinx()                                # right axis, in blue, for the surface rise
     bb.plot(x, rise, color=blue, lw=1.8)
     bb.set_ylim(-0.08 * top, 1.12 * top)          # same proportions as the salinity axis
-    bb.set_yticks([0, 0.05, 0.1])
+    bb.set_yticks([0, step(top / 2), 2 * step(top / 2)])
     bb.set_ylabel(r"surface rise $h-h_0$", color=blue)
     bb.tick_params(axis="y", colors=blue)
     bb.spines["right"].set_visible(True)
@@ -120,8 +126,10 @@ def plot():
     c.plot(x, 1.0 + e * D1, color=dark, lw=1.8, label="first order")
     c.set_ylabel(r"depth / $D_u^*$")
     c.set_title("(c) flow depth")
-    c.set_ylim(0.968, 1.005)
-    c.set_yticks([0.98, 0.99, 1.0])
+    dmax = -e * D1.min()                          # largest depth reduction
+    c.set_ylim(1.0 - 1.4 * dmax, 1.0 + 0.2 * dmax)
+    dy = step(dmax / 2)
+    c.set_yticks(1.0 - dy * np.arange(int(1.4 * dmax / dy) + 1))
     c.yaxis.set_major_formatter("{x:.2f}")
     c.legend(loc="lower right", handlelength=2.2, borderaxespad=0.2)
     c.set_xlabel(r"distance from the mouth, $x$ (backwater lengths)")
