@@ -4,9 +4,8 @@ Solves Eqs. (9)-(10) exactly for a hyperbolic-tangent density transition and com
 the result with the first-order solution, Eq. (13), for 0.005 <= eps <= 0.5 and both
 eddy-viscosity shapes. Reference river: D = 10 m, z0 = 1 mm, so Lambda = ln(D/z0) = 9.21.
 
-Fig. 1 shows the first-order solution for eps = 0.5, the largest value tested, and
-gamma = 0.25, the value of the stratified 1DV k-epsilon model (Sec. IV A), which gives a
-clearly visible depth change.
+Fig. 1 shows the first-order solution for eps = 0.4 and gamma = 0.25, the value of the
+stratified 1DV k-epsilon model (Sec. IV A), which gives a clearly visible depth change.
 
 Output: results/verification.json and figures/fig1_verification.(pdf|png).
 Run time: a few seconds.
@@ -21,7 +20,7 @@ from equilibrium_model import closure, first_order, solve_full
 ROOT = Path(__file__).resolve().parents[1]
 LAMBDA = np.log(10.0 / 1e-3)
 EPS = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5]
-EPS_FIG = 0.5
+EPS_FIG = 0.4
 GAMMA_FIG = 0.25
 
 # density transition rho ~ 1 - tanh((x - 1)/0.25); G = normalized gradient, min(G) = -1
