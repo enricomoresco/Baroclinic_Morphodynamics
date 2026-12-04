@@ -217,11 +217,13 @@ First-order response, Eq. (14), of the reference river of Sec. V B (depth 10 m, 
 roughness 1 mm, sea salinity 30 psu, salt intrusion 40 km) to a Van der Burgh profile with $K=0.6$, a
 linear profile and a hyperbolic-tangent front.
 
-- `fig4_response.py`: Fig. 4 (`figures/fig4_families.*`) and the numbers quoted in Sec. V B.
+- `fig4_response.py`: Fig. 4 (`figures/fig4_families.*`: salinity, depth reduction and surface rise for
+  $\gamma=0.074$) and the numbers quoted in Sec. V B.
 
 Expected output: maximum $|\delta_0|$ of 0.17, 0.10 and 0.25; maximum shoaling per unit $\gamma$ of 76,
-46 and 114 cm; set-up of 12.0 cm for $\gamma=0.074$ and 13.3 cm for $\gamma=0.3$ (11.9 and 13.2 cm for
-the front), against a hydrostatic head of 11.6 cm.
+46 and 114 cm, that is 5.6, 3.4 and 8.4 cm for $\gamma=0.074$ (Fig. 4b); set-up of 12.0 cm for
+$\gamma=0.074$ and 13.3 cm for $\gamma=0.3$ (11.9 and 13.2 cm for the front), against a hydrostatic head of
+11.6 cm.
 
 ![Fig. 4](figures/fig4_families.png)
 
