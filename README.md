@@ -2,7 +2,7 @@
 
 Code accompanying the paper
 
-> E. Moresco, L. Durante and N. Tambroni, *Effect of a weak longitudinal density gradient on the bed
+> E. Moresco, *Effect of a weak longitudinal density gradient on the bed
 > stress and equilibrium bed profile of river-dominated estuaries*, Physics of Fluids (in preparation).
 
 The repository reproduces the numerical results and the figures of the paper:
