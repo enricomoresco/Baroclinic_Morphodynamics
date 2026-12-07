@@ -7,22 +7,12 @@ authors:
   - family-names: Moresco
     given-names: Enrico
     affiliation: "University of Genoa"
-  - family-names: Durante
-    given-names: Lorenzo
-    affiliation: "University of Genoa"
-  - family-names: Tambroni
-    given-names: Nicoletta
-    affiliation: "University of Genoa"
 preferred-citation:
   type: article
   title: "Effect of a weak longitudinal density gradient on the bed stress and equilibrium bed profile of river-dominated estuaries"
   authors:
     - family-names: Moresco
       given-names: Enrico
-    - family-names: Durante
-      given-names: Lorenzo
-    - family-names: Tambroni
-      given-names: Nicoletta
   journal: "Physics of Fluids"
   status: in-preparation
   year: 2026
