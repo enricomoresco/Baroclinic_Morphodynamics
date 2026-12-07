@@ -13,7 +13,7 @@ REPO = HERE.parent
 RUNS = HERE / "runs"
 RESULTS = REPO / "results"
 
-P = 2.0 / (np.log(D0 / ZOB) - 1.0)     # p = -d ln c_f / d ln D for the log law, Eq. (16)
+P = 2.0 / (np.log(D0 / ZOB) - 1.0)     # p = -d ln c_f / d ln D for the log law, Eq. (19)
 GAMMA_REF = 0.08                        # gamma used to size the imposed local depth change: median of
                                         # (F - 1)/delta on the fixed-bed twins (printed by analyse.py)
 J = 2                                   # middle row of the three-row channel
@@ -22,7 +22,7 @@ KS = [-1.0, 0.0, 0.5, 1.0, 1.5, 2.0]    # local depth change imposed, in units o
 SETUP_FACTORS = [0.6, 0.8, 1.0, 1.2, 1.4]
 EPS_LIST = (0.1, 0.3, 0.5)              # epsilon of the stage-1 runs
 SETUP_EPS = (0.1, 0.3, 0.5)             # epsilon of the set-up scans
-FIG_EPS = 0.3                           # epsilon of Fig. 3: run on the bed on which ROMS gives a uniform stress
+FIG_EPS = 0.3                           # epsilon of Fig. 4: run on the bed on which ROMS gives a uniform stress
 
 
 def equilibrium_name(eps=None):
@@ -38,8 +38,8 @@ def setup_name(eps, f):
 def amplitudes(eps, gamma=GAMMA_REF):
     """Theoretical amplitudes of the first-order bed correction for bed-load (MPM) transport.
 
-    A_D: peak local depth reduction, Eq. (16) with delta_max = eps  -> gamma eps D0 / (2 + p)
-    A_h: half of the cumulative rise of bed and surface, Eq. (15) with 1 + gamma/(2 + p)
+    A_D: peak local depth reduction, Eq. (19) with delta_max = eps  -> gamma eps D0 / (2 + p)
+    A_h: half of the cumulative rise of bed and surface, Eq. (18) with 1 + gamma/(2 + p)
          in place of 1 + 17 gamma/33; beta S_sea D0 / 2 is the hydrostatic head.
     """
     beta = scoef_for(eps)
@@ -91,7 +91,7 @@ def stress_departure(run, ref="eq_bt", runs=RUNS):
 
 
 def nonboussinesq(run, ref="eq_bt", runs=RUNS):
-    """Stress departure due to the density weight of the surface-slope term (Appendix B).
+    """Stress departure due to the density weight of the surface-slope term (Appendix C).
 
     ROMS multiplies the surface-slope term by (1000 + rho'_s)/rho0. For the same stress the
     baroclinic run needs a slope larger by 1/f, f = ratio of the two weights; integrating from

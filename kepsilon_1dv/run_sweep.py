@@ -1,4 +1,4 @@
-"""Friction factor F(delta) from the 1DV k-epsilon model (Fig. 2 and Table II of the paper).
+"""Friction factor F(delta) from the 1DV k-epsilon model (Fig. 3 of the paper).
 
 Cases: neutral (no buoyancy), stratified with c3 = -0.4 and Pr_t = 1 (reference), and two
 stratified variants (c3 = -0.6; Pr_t = 0.7). Each run is integrated for 0.8e5 and 1.2e5 s;

@@ -1,4 +1,4 @@
-"""Response to prescribed salinity distributions (Sec. V B and Fig. 4 of the paper).
+"""Response to prescribed salinity distributions (Sec. V B and Fig. 5 of the paper).
 
 Reference river: depth D_u = 10 m, velocity U_u = 1 m/s, roughness z0 = 1 mm; friction coefficient of
 the depth-averaged logarithmic law with linear eddy viscosity, c_f = (kappa/(ln(D_u/z0) - 3/2))^2, and
@@ -6,12 +6,12 @@ slope s = c_f U_u^2/(g D_u) (Eq. 1), about 2.9e-5. Sea salinity 30 psu, haline c
 beta = 7.7e-4 /psu, salt-intrusion length L_s = 40 km, hence eps_L = beta D_u S_sea/(2 s L_s) = 0.10.
 
 Salinity distributions (x landward from the mouth):
-  Van der Burgh family, Eq. (19): S = S_sea (1 - x/L_s)^(1/K) for x < L_s, with K = 0.6 and K = 1 (linear);
+  Van der Burgh family, Eq. (22): S = S_sea (1 - x/L_s)^(1/K) for x < L_s, with K = 0.6 and K = 1 (linear);
   front: S = S_sea [1 - tanh((x - x_f)/L_f)]/2, x_f = 20 km, L_f = 8 km.
-First-order response, Eq. (14): local depth change Delta D = (5/11) gamma delta_0 D_u, with
+First-order response, Eq. (17): local depth change Delta D = (5/11) gamma delta_0 D_u, with
 delta_0 = beta D_u (dS/dx)/(2 s); set-up Delta h = (1 + 17 gamma/33)(beta D_u/2)[S(0) - S(x)].
 
-Fig. 4: (a) salinity, (b) depth reduction and (c) surface rise for gamma = 0.074, one legend above the panels;
+Fig. 5: (a) salinity, (b) depth reduction and (c) surface rise for gamma = 0.074, one legend above the panels;
 dotted in (c): the hydrostatic head beta S_sea D_u/2.
 
 Usage: python fig4_response.py [output.pdf]     (default: figures/fig4_families.pdf; a png is written alongside)
@@ -59,7 +59,7 @@ def main():
     head = BETA * S_SEA * D / 2
     print(f"c_f = {CF:.5f}, s = {SLOPE:.2e}, eps_L = {BETA * D * S_SEA / (2 * SLOPE * LS):.3f}, "
           f"hydrostatic head = {100 * head:.1f} cm")
-    # same style as Figs. 3 and 5: 8-pt fonts, thin lines, one legend
+    # same style as Figs. 4 and 6: 8-pt fonts, thin lines, one legend
     cm = 1 / 2.54
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "xtick.labelsize": 8,
                          "ytick.labelsize": 8, "legend.fontsize": 8, "legend.frameon": False,

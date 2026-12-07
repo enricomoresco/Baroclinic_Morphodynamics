@@ -1,4 +1,4 @@
-"""Fig. 2 of the paper: friction factor F(delta).
+"""Fig. 3 of the paper: friction factor F(delta).
 
 Eq. (7) with linear and parabolic eddy viscosity, the 1DV k-epsilon model without and with
 stratification and the linear law with the ROMS value of gamma. The shaded band marks the stratified runs without steady state; the top axis gives the horizontal

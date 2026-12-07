@@ -1,11 +1,11 @@
-"""End of the stratified branch of the 1DV model (Sec. IV A and Appendix A of the paper).
+"""End of the stratified branch of the 1DV model (Sec. IV A and Appendix B of the paper).
 
 Near the threshold the approach to steady state is slow, so the runs are integrated for 5e5 and 6e5 s
 and the friction factor F is compared between the two. A run is steady if F no longer changes; beyond
 the threshold F keeps decreasing (runaway stratification).
 
 Output: results/kepsilon_threshold.json.  Run time: about four minutes.
-Expected (Appendix A): F = 0.502 at delta = -0.328 and 0.212 at delta = -0.333, both steady, with a
+Expected (Appendix B): F = 0.502 at delta = -0.328 and 0.212 at delta = -0.333, both steady, with a
 salinity difference between bed and surface of 7.1 and 46 psu; at delta = -0.334 F keeps decreasing.
 """
 import json

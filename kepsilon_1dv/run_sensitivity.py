@@ -1,5 +1,5 @@
-"""Sensitivity tests of the 1DV k-epsilon model (Appendix A of the paper) and the
-amplitude of the exchange flow (Sec. IV A).
+"""Sensitivity tests of the 1DV k-epsilon model (Appendix B of the paper) and the
+amplitude of the exchange flow (Sec. V B).
 
 - F at delta = -0.2, neutral and stratified, with 50, 100 and 200 cells;
 - gamma_eff = (F - 1)/delta at delta = -0.05 (stratified) with 50, 100 and 200 cells,

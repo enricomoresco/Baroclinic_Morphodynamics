@@ -1,11 +1,11 @@
-"""Fig. 3 of the paper from results/roms_equilibrium.json (written by analyse.py).
+"""Fig. 4 of the paper from results/roms_equilibrium.json (written by analyse.py).
 
 ROMS against the first-order theory at eps = 0.3, along the channel:
 (a) rise of the bed and of the water level above the uniform flow (cm);
 (b) change of the depth-averaged velocity and of the bed stress (%).
 One legend: line = theory, circles = ROMS; colour = quantity.
 ROMS: the run on the bed on which the bed stress computed by ROMS is uniform (equilibrium_name()),
-with the non-Boussinesq depth anomaly removed (Appendix B). Theory: first-order solution, gamma = 0.08.
+with the non-Boussinesq depth anomaly removed (Appendix C). Theory: first-order solution, gamma = 0.08.
 Writes figures/fig3_roms_equilibrium.(pdf|png).
 """
 import json

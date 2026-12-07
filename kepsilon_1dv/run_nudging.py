@@ -1,11 +1,11 @@
-"""Effect of a salinity relaxation (nudging) on the stratified friction factor (Appendix A of the paper).
+"""Effect of a salinity relaxation (nudging) on the stratified friction factor (Appendix B of the paper).
 
 The ROMS runs nudge the salinity on a time scale of 86 s, which limits the stratification. To mimic it,
-a relaxation term -S'/tau_n is added to Eq. (A2) of the 1DV model (argument tau_n of run()), and
+a relaxation term -S'/tau_n is added to Eq. (B2) of the 1DV model (argument tau_n of run()), and
 gamma_eff = (F - 1)/delta is computed at delta = -0.02 for the stratified case (c3 = -0.4, Pr_t = 1).
 
 Output: results/kepsilon_nudging.json.  Run time: under a minute.
-Expected (Appendix A): gamma_eff = 0.235 without relaxation and 0.218, 0.162, 0.059 for
+Expected (Appendix B): gamma_eff = 0.235 without relaxation and 0.218, 0.162, 0.059 for
 tau_n = 3600, 600 and 86 s.
 """
 import json

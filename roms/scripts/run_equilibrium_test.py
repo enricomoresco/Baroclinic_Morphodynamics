@@ -9,7 +9,7 @@ Stage 2, eps = 0.1, 0.3 and 0.5:
     setup_F.F          (eps = 0.1) local part at its best-fit amplitude from stage 1,
     setup_XX_F.F       (eps = 0.3, 0.5) cumulative part scaled by F = 0.6 ... 1.4
 Stage 3, eps = 0.3:
-    eq_30_equilibrium  both parts at the amplitudes that cancel their signatures (Fig. 3)
+    eq_30_equilibrium  both parts at the amplitudes that cancel their signatures (Fig. 4)
 
 A bed profile is an equilibrium for bed-load transport if and only if the bed stress it
 produces is uniform: analyse.py measures the departure of each run from the reference.
@@ -58,7 +58,7 @@ def main():
     print(f"stage 2: {len(jobs)} runs", flush=True)
     run_all(jobs, exe, a.jobs)
 
-    # ---- stage 3: the ROMS equilibrium bed of Fig. 3
+    # ---- stage 3: the ROMS equilibrium bed of Fig. 4
     from analyse import setup_fit
     k_opt, f_opt = local_fit(FIG_EPS)["k_opt"], setup_fit(FIG_EPS)["zero_crossing"]
     A_D, A_h = amplitudes(FIG_EPS)

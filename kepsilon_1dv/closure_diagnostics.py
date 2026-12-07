@@ -1,5 +1,5 @@
-"""Why the coefficient gamma of the friction law depends on the turbulence closure (Secs. II B and IV A,
-Table II and Appendix A of the paper).
+"""Why the coefficient gamma of the friction law depends on the turbulence closure (Secs. II B and IV A
+and Appendix B of the paper).
 
 Without stratification, gamma in F = 1 + gamma*delta measures how the depth-averaged velocity at a
 given bed stress responds to the baroclinic force, which increases the stress in the upper water

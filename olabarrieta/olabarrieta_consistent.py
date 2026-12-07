@@ -1,4 +1,4 @@
-"""Sec. VI B and Fig. 5: diagnostics of the simulations of Olabarrieta et al. (2018, JGR Earth Surface 123,
+"""Sec. VI B and Fig. 6: diagnostics of the simulations of Olabarrieta et al. (2018, JGR Earth Surface 123,
 2901-2924), from their published data set (Figshare, doi:10.6084/m9.figshare.5975164).
 
 Runs used: the baroclinic and barotropic runs of their Fig. 8 (river discharge 100 m3/s, tidal range 1 m,

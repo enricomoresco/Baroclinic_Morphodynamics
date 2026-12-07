@@ -1,18 +1,18 @@
 """One-dimensional vertical (1DV) k-epsilon model of a river flow with a weak horizontal
-density gradient (Sec. IV A and Appendix A of the paper).
+density gradient (Sec. IV A and Appendix B of the paper).
 
 Steady open-channel flow of depth D driven by a surface slope S and by a prescribed,
 depth-uniform horizontal density gradient rho_x. Here x points in the direction of the
 river flow and z upward from the bed, so rho_x > 0 (denser water seaward) opposes the flow,
 more strongly near the bed. The model integrates in time to steady state
 
-    du/dt  = g S - (g/rho0) rho_x (D - z) + d/dz(nu_t du/dz)                     (A1)
-    dS'/dt = -(u - ubar) dS/dx + d/dz(K_s dS'/dz)                                (A2)
+    du/dt  = g S - (g/rho0) rho_x (D - z) + d/dz(nu_t du/dz)                     (B1)
+    dS'/dt = -(u - ubar) dS/dx + d/dz(K_s dS'/dz)                                (B2)
 
-S' is the departure of salinity from its depth average: the first term of (A2) is the
+S' is the departure of salinity from its depth average: the first term of (B2) is the
 straining of the horizontal gradient by the sheared flow, the second the mixing.
-Optionally a relaxation term -S'/tau_n is added to (A2); it mimics the salinity nudging of
-the ROMS runs (Appendix A, last paragraph).
+Optionally a relaxation term -S'/tau_n is added to (B2); it mimics the salinity nudging of
+the ROMS runs (Appendix B).
 Turbulence follows the standard k-epsilon model (Rodi 1993) with shear production
 P = nu_t (du/dz)^2 and buoyancy production B = -K_s N^2, N^2 = -g beta dS'/dz,
 nu_t = c_mu k^2/epsilon, K_s = nu_t/Pr_t, and the buoyancy coefficient c3 of

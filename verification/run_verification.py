@@ -1,10 +1,10 @@
-"""Verification of the first-order solution (Sec. III B) and Fig. 1 of the paper.
+"""Verification of the first-order solution (Sec. III B) and Fig. 2 of the paper.
 
-Solves Eqs. (9)-(10) exactly for a hyperbolic-tangent density transition and compares
-the result with the first-order solution, Eq. (13), for 0.005 <= eps <= 0.5 and both
+Solves Eqs. (10b)-(10c) exactly for a hyperbolic-tangent density transition and compares
+the result with the first-order solution, Eq. (16), for 0.005 <= eps <= 0.5 and both
 eddy-viscosity shapes. Reference river: D = 10 m, z0 = 1 mm, so Lambda = ln(D/z0) = 9.21.
 
-Fig. 1 shows the first-order solution for eps = 0.4 and gamma = 0.25, the value of the
+Fig. 2 shows the first-order solution for eps = 0.4 and gamma = 0.25, the value of the
 stratified 1DV k-epsilon model (Sec. IV A), which gives a clearly visible depth change.
 
 Output: results/verification.json and figures/fig1_verification.(pdf|png).
@@ -59,7 +59,7 @@ def main():
 
 
 def plot():
-    """Fig. 1: longitudinal profile, salinity and flow depth, first order, eps = EPS_FIG, gamma = GAMMA_FIG."""
+    """Fig. 2: longitudinal profile, salinity and flow depth, first order, eps = EPS_FIG, gamma = GAMMA_FIG."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -78,7 +78,7 @@ def plot():
 
     e = EPS_FIG
     D1, h1, eta1 = first_order(x, G, GAMMA_FIG)
-    print(f"Fig. 1: largest depth change {100 * e * D1.min():.2f} %, set-up {e * h1[-1]:.3f} of the depth")
+    print(f"Fig. 2: largest depth change {100 * e * D1.min():.2f} %, set-up {e * h1[-1]:.3f} of the depth")
     surf0, bed0 = x, x - 1.0                                          # uniform flow (order 0)
     surf1, bed1 = x + e * h1, x - 1.0 + e * eta1  # first-order solution
     salinity = 0.5 * (1.0 - np.tanh((x - 1.0) / 0.25))               # S / S_sea

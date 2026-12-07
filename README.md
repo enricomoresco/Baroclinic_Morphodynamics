@@ -3,20 +3,22 @@
 Code accompanying the paper
 
 > E. Moresco, *Effect of a weak longitudinal density gradient on the bed
-> stress and equilibrium bed profile of river-dominated estuaries*, Physics of Fluids (in preparation).
+> stress and equilibrium bed profile of river-dominated estuaries*, Physics of Fluids (submitted).
 
 The repository reproduces the numerical results and the figures of the paper:
 
 | Folder | Paper | What it does | Run time |
 |---|---|---|---|
-| [`verification/`](verification) | Sec. III B, Fig. 1 | exact solution of Eqs. (9)–(10) compared with the first-order solution, Eq. (13) | seconds |
-| [`kepsilon_1dv/`](kepsilon_1dv) | Secs. II B, IV A, V B, Appendices A and D, Figs. 2 and 6 | one-dimensional vertical k–ε model that tests the friction law, Eq. (7), and its diagnostics | ~25 min |
-| [`roms/`](roms) | Sec. IV B, Appendix B, Fig. 3 | ROMS configuration and analysis of the equilibrium test | ~30 min (2 cores) |
-| [`families/`](families) | Sec. V B, Fig. 4 | first-order response to prescribed salinity distributions, Eq. (14) | seconds |
-| [`olabarrieta/`](olabarrieta) | Sec. VI B, Fig. 5 | analysis of the published simulations of Olabarrieta et al. (2018) | seconds |
+| [`verification/`](verification) | Sec. III B, Appendix A, Fig. 2 | exact solution of Eqs. (10b)–(10c) compared with the first-order solution, Eq. (16) | seconds |
+| [`kepsilon_1dv/`](kepsilon_1dv) | Secs. II B, IV A, V B, Appendices B and D, Figs. 3 and 7 | one-dimensional vertical k–ε model that tests the friction law, Eq. (7), and its diagnostics | ~25 min |
+| [`roms/`](roms) | Sec. IV B, Appendix C, Fig. 4 | ROMS configuration and analysis of the equilibrium test | ~30 min (2 cores) |
+| [`families/`](families) | Sec. V B, Fig. 5 | first-order response to prescribed salinity distributions, Eq. (17) | seconds |
+| [`olabarrieta/`](olabarrieta) | Sec. VI B, Fig. 6 | analysis of the published simulations of Olabarrieta et al. (2018) | seconds |
 
 The outputs of all scripts are stored in [`results/`](results) and [`figures/`](figures), so the figures
-can be redrawn without running the models again.
+can be redrawn without running the models again. Fig. 1 of the paper is a sketch and is not produced here.
+The names of scripts and figure files (e.g. `fig1_verification`, `make_fig5.py`) keep the numbering of an
+earlier draft; the figure numbers of the paper are those given in this README and in the docstrings.
 
 ## Quick start
 
@@ -24,19 +26,19 @@ Python 3.9 or later:
 
 ```bash
 pip install -r requirements.txt
-python verification/run_verification.py        # Fig. 1, results/verification.json
+python verification/run_verification.py        # Fig. 2, results/verification.json
 python kepsilon_1dv/run_sweep.py               # results/kepsilon_sweep.json
 python kepsilon_1dv/run_sensitivity.py         # results/kepsilon_sensitivity.json
-python kepsilon_1dv/run_nudging.py             # Appendix A, results/kepsilon_nudging.json
-python kepsilon_1dv/run_threshold.py           # Sec. IV A and Appendix A, results/kepsilon_threshold.json
+python kepsilon_1dv/run_nudging.py             # Appendix B, results/kepsilon_nudging.json
+python kepsilon_1dv/run_threshold.py           # Sec. IV A and Appendix B, results/kepsilon_threshold.json
 python kepsilon_1dv/exchange_and_bbl.py        # Secs. IV A and V B, results/kepsilon_exchange_bbl.json
 python kepsilon_1dv/local_equilibrium_1dv.py   # Appendix D, results/local_equilibrium_1dv.json
 python kepsilon_1dv/closure_diagnostics.py     # Secs. II B and IV A, results/kepsilon_closures.json
-python kepsilon_1dv/plot_friction_factor.py    # Fig. 2, from results/kepsilon_sweep.json and kepsilon_closures.json
-python kepsilon_1dv/plot_gamma.py              # Fig. 6, gamma for all the closures, from the stored results
-python roms/scripts/plot_roms.py               # Fig. 3 from results/roms_equilibrium.json
-python families/fig4_response.py               # Fig. 4 and the numbers of Sec. V B
-python olabarrieta/make_fig5.py results figures/fig5_olabarrieta.pdf   # Fig. 5 from results/olabarrieta_consistent.npz
+python kepsilon_1dv/plot_friction_factor.py    # Fig. 3, from results/kepsilon_sweep.json and kepsilon_closures.json
+python kepsilon_1dv/plot_gamma.py              # Fig. 7, gamma for all the closures, from the stored results
+python roms/scripts/plot_roms.py               # Fig. 4 from results/roms_equilibrium.json
+python families/fig4_response.py               # Fig. 5 and the numbers of Sec. V B
+python olabarrieta/make_fig5.py results figures/fig5_olabarrieta.pdf   # Fig. 6 from results/olabarrieta_consistent.npz
 ```
 
 The Python scripts run on Linux, macOS and Windows. Building and running ROMS needs Linux or macOS
@@ -46,7 +48,7 @@ The Python scripts run on Linux, macOS and Windows. Building and running ROMS ne
 
 In nondimensional form, with the depth $D$ and the free-surface elevation $h$ scaled with the
 uniform-flow depth and the landward coordinate $x$ with the backwater length, the equilibrium problem
-is (Eqs. 9–10 of the paper)
+is (Eqs. 10b–10c of the paper, derived in its Appendix A)
 
 $$
 \frac{\mathrm{d}h}{\mathrm{d}x}\,(1+\delta)=D^{-10/3}F(\delta),\qquad
@@ -61,8 +63,8 @@ normalized density gradient, $\epsilon$ its peak value and $F(\delta)=(1+\delta)
 the friction law of Eq. (7), with $\alpha$ given by Eq. (6) for a linear or parabolic eddy viscosity.
 
 At each $x$ the two equations are algebraic in $D$ and $\mathrm{d}h/\mathrm{d}x$. They are solved
-exactly, point by point, and $h$ follows by quadrature; no expansion in $\epsilon$ is made. The result
-is compared with the first-order solution $D=1+\epsilon D_1$, $h=x+\epsilon h_1$ of Eq. (13), for a
+exactly, point by point (Eq. A7 of the paper), and $h$ follows by quadrature; no expansion in $\epsilon$ is made. The result
+is compared with the first-order solution $D=1+\epsilon D_1$, $h=x+\epsilon h_1$ of Eq. (16), for a
 hyperbolic-tangent density transition, $\ln(D/z_0)=9.21$ ($D=10$ m, $z_0=1$ mm) and
 $0.005\le\epsilon\le 0.5$.
 
@@ -73,12 +75,12 @@ Expected output: the error decreases as $\epsilon^2$ (observed order 2.00); the 
 depth correction is 1.2, 2.4 and 5.8 % at $\epsilon=0.1$, 0.2 and 0.5 with the linear eddy viscosity
 (1.7, 3.4 and 7.9 % with the parabolic one).
 
-![Fig. 1](figures/fig1_verification.png)
+![Fig. 2](figures/fig1_verification.png)
 
 ## 2. One-dimensional k–ε model (`kepsilon_1dv/`)
 
 A vertical column 10 m deep with bed roughness $z_0=1$ mm, driven by a surface slope and by a
-prescribed, depth-uniform horizontal density gradient, integrated to steady state (Appendix A of the
+prescribed, depth-uniform horizontal density gradient, integrated to steady state (Appendix B of the
 paper). Turbulence follows the standard k–ε model with the buoyancy coefficient of Burchard and
 Baumert (1995). In the *neutral* runs the density enters only through the pressure gradient; in the
 *stratified* runs the salinity stratification produced by straining is also computed and damps
@@ -92,21 +94,21 @@ step (checked for $\Delta t=5$, 2.5 and 1.25 s).
   stratified variants, plus the threshold beyond which the stratified runs have no steady state;
 - `run_sensitivity.py`: grid (50, 100, 200 cells), $c_3$, $Pr_t$ and surface mixing length; amplitude of
   the exchange flow at $\delta=-0.1$;
-- `plot_friction_factor.py`: Fig. 2, the friction factor of `run_sweep.py` with the analytical laws of
+- `plot_friction_factor.py`: Fig. 3, the friction factor of `run_sweep.py` with the analytical laws of
   `closure_diagnostics.py` and the linear law with the ROMS value of $\gamma$;
-- `plot_gamma.py`: Fig. 6 (Appendix D), $\gamma$ for all the closures (eddy viscosities of fixed shape, mixing length,
+- `plot_gamma.py`: Fig. 7 (Appendix D), $\gamma$ for all the closures (eddy viscosities of fixed shape, mixing length,
   k–ε neutral, nudged and stratified, ROMS), from the stored results;
 - `run_nudging.py`: relaxation of the salinity towards the depth average, $-S'/\tau_n$ (argument `tau_n`
-  of `run()`), which mimics the nudging of the ROMS runs (Appendix A);
+  of `run()`), which mimics the nudging of the ROMS runs (Appendix B);
 - `run_threshold.py`: end of the stratified branch, with integrations of $5\times10^5$ and $6\times10^5$ s
-  (Sec. IV A and Appendix A);
+  (Sec. IV A and Appendix B);
 - `exchange_and_bbl.py`: salt carried landward by the exchange flow, as an equivalent dispersion
   coefficient (Sec. V B), and height of the bottom boundary layer compared with the scaling of
   Stacey and Ralston (2005) (Sec. IV A);
 - `local_equilibrium_1dv.py`: local equilibrium depth with the stratified $F(\delta)$ of `run_sweep.py`
   in place of Eq. (7) (Appendix D);
 - `closure_diagnostics.py`: why, without stratification, $\gamma$ depends on the closure (Secs. II B and
-  IV A, Appendices A and D, Fig. 6). It compares an eddy viscosity of parabolic shape scaled by the bed friction
+  IV A, Appendices B and D, Fig. 7). It compares an eddy viscosity of parabolic shape scaled by the bed friction
   velocity, a mixing length that lets the eddy viscosity follow the local stress, and the k–ε model, in
   which the length scale adapts as well, and tests the k–ε result against the constants of the ε equation.
 
@@ -136,9 +138,9 @@ there (by up to 0.27 % of $\bar u$) and increases near the surface (by 0.62 %); 
 velocity changes by 0.02 %, against 0.81 % with the barotropic length scale. $|\gamma_{\rm eff}|<0.005$ for
 $\sigma_\varepsilon=1.1$, 1.3 and 1.5, with $c_1$ adjusted to keep $\kappa=0.41$.
 
-![Fig. 2](figures/fig2_friction_factor.png)
+![Fig. 3](figures/fig2_friction_factor.png)
 
-![Fig. 6](figures/fig_gamma.png)
+![Fig. 7](figures/fig_gamma.png)
 
 ## 3. ROMS equilibrium test (`roms/`)
 
@@ -156,7 +158,7 @@ only if the bed stress it produces is uniform. The test therefore imposes the be
 on a fixed bed and measures the departure of the bed stress from that of the barotropic twin; the local
 ($\mathrm{sech}^2$) and cumulative ($\tanh$) parts of the correction are separated by a least-squares fit.
 Before the fit, the contribution of a non-Boussinesq term of the ROMS pressure gradient, which the theory
-does not contain, is computed from the simulated fields and removed (Appendix B).
+does not contain, is computed from the simulated fields and removed (Appendix C).
 
 Contents:
 
@@ -168,7 +170,7 @@ Contents:
 - `scripts/make_run.py`: writes the input files of one run from the ROMS templates;
 - `scripts/run_equilibrium_test.py`: the 38 runs of the test;
 - `scripts/analyse.py`: all ROMS numbers of the paper, `results/roms_equilibrium.json`;
-- `scripts/plot_roms.py`: Fig. 3.
+- `scripts/plot_roms.py`: Fig. 4.
 
 ### Build and run
 
@@ -197,35 +199,35 @@ and 8 % at $\epsilon=0.5$; on the full first-order bed it departs from that of t
 0.1 % and 0.5 %. The local mismatch changes sign at 0.93, 0.91 and 0.89 times the amplitude predicted
 with $\gamma=0.08$ ($\epsilon=0.1$, 0.3, 0.5); with the local part at this amplitude, the cumulative
 mismatch vanishes at 0.98, 0.99 and 1.00 times the theoretical set-up, against 0.966 for the
-hydrostatic head alone, i.e. without the frictional correction (Table III). Fig. 3 shows the run at
+hydrostatic head alone, i.e. without the frictional correction (Table III). Fig. 4 shows the run at
 $\epsilon=0.3$ on the bed with both parts at these amplitudes: the bed stress is uniform within 0.1 %,
 the water level rises by 23 cm (theory 24 cm), the channel shoals by 10 cm (theory 11 cm) and the
 depth-averaged velocity increases by 1.0 % (theory 1.1 %). The slope of the
 friction law on the uniform bed, compared with the twin at the same depth, is $\gamma=0.077$ at
-$\epsilon=0.1$ (Appendix B).
+$\epsilon=0.1$ (Appendix C).
 
 The first version of the test clamped the discharge at both ends, as the ROMS `ESTUARY_TEST` case does.
 The volume of water is then conserved and the level at the mouth drifts with the imposed bed (by 5 cm on
 the uniform bed at $\epsilon=0.1$), which biases the set-up estimate by about 3 %;
 `python make_run.py NAME EPS --mouth volume` writes a run with that boundary condition.
 
-![Fig. 3](figures/fig3_roms_equilibrium.png)
+![Fig. 4](figures/fig3_roms_equilibrium.png)
 
 ## 4. Response to prescribed salinity distributions (`families/`)
 
-First-order response, Eq. (14), of the reference river of Sec. V B (depth 10 m, velocity 1 m/s,
+First-order response, Eq. (17), of the reference river of Sec. V B (depth 10 m, velocity 1 m/s,
 roughness 1 mm, sea salinity 30 psu, salt intrusion 40 km) to a Van der Burgh profile with $K=0.6$, a
 linear profile and a hyperbolic-tangent front.
 
-- `fig4_response.py`: Fig. 4 (`figures/fig4_families.*`: salinity, depth reduction and surface rise for
+- `fig4_response.py`: Fig. 5 (`figures/fig4_families.*`: salinity, depth reduction and surface rise for
   $\gamma=0.074$) and the numbers quoted in Sec. V B.
 
 Expected output: maximum $|\delta_0|$ of 0.17, 0.10 and 0.25; maximum shoaling per unit $\gamma$ of 76,
-46 and 114 cm, that is 5.6, 3.4 and 8.4 cm for $\gamma=0.074$ (Fig. 4b); set-up of 12.0 cm for
+46 and 114 cm, that is 5.6, 3.4 and 8.4 cm for $\gamma=0.074$ (Fig. 5b); set-up of 12.0 cm for
 $\gamma=0.074$ and 13.3 cm for $\gamma=0.3$ (11.9 and 13.2 cm for the front), against a hydrostatic head of
 11.6 cm.
 
-![Fig. 4](figures/fig4_families.png)
+![Fig. 5](figures/fig4_families.png)
 
 ## 5. Simulations of Olabarrieta et al. (2018) (`olabarrieta/`)
 
@@ -236,22 +238,22 @@ is not part of this repository: download and unzip it, then
 
 ```bash
 python olabarrieta/olabarrieta_consistent.py <unzipped DATASET folder> results   # results/olabarrieta_consistent.npz
-python olabarrieta/make_fig5.py results figures/fig5_olabarrieta.pdf               # Fig. 5
+python olabarrieta/make_fig5.py results figures/fig5_olabarrieta.pdf               # Fig. 6
 ```
 
-The second command alone redraws Fig. 5 from the stored `results/olabarrieta_consistent.npz`.
+The second command alone redraws Fig. 6 from the stored `results/olabarrieta_consistent.npz`.
 Expected output: depth change negative over 96 % of the estuary, maximum $-9.4$ m (59 % of the
 barotropic depth) within 0.5 km of the maximum salinity gradient; within 36.5 km of the head (24 % of
 the estuary) the salinity gradient is below 2 % of its maximum and the depth is reduced by 2.2 m on
 average (34 %), 10 % of the integrated depth change; a local response fitted to the whole profile
 explains 77 % of its squared magnitude.
 
-![Fig. 5](figures/fig5_olabarrieta.png)
+![Fig. 6](figures/fig5_olabarrieta.png)
 
 ## Acknowledgements
 
 Parts of the code and of this documentation were prepared with the help of an AI-based coding
-assistant. All scripts were reviewed by the authors, and the results reported here were checked by
+assistant. All scripts were reviewed by the author, and the results reported here were checked by
 rerunning the full workflow.
 
 ## Citation

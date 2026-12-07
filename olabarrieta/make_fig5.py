@@ -1,4 +1,4 @@
-"""Fig. 5 of the paper from olabarrieta_consistent.npz (written by olabarrieta_consistent.py): runs of Fig. 8 of
+"""Fig. 6 of the paper from olabarrieta_consistent.npz (written by olabarrieta_consistent.py): runs of Fig. 8 of
 Olabarrieta et al. (2018) after 150 years, salinity gradient and depth reduction along the estuary.
 Usage: python3 -I make_fig5.py <folder with olabarrieta_consistent.npz> <output pdf>
 """

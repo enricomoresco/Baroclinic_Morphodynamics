@@ -1,6 +1,6 @@
 """Weakly baroclinic morphodynamic equilibrium of a river-dominated channel.
 
-Nondimensional problem, Eqs. (9)-(10) of the paper:
+Nondimensional problem, Eqs. (10b)-(10c) of the paper (derivation in its Appendix A):
 
     h'(1 + delta) = D^(-10/3) F(delta),     delta = eps D G(x) / h'      (momentum)
     D^(-11/2) F(delta)^(5/2) = 1                                          (sediment equilibrium)
@@ -13,7 +13,7 @@ eps its peak ratio to the barotropic pressure gradient. The friction law, Eq. (7
 
 At each x the two equations are algebraic in D and h', so the exact solution needs no
 expansion in eps: they are solved point by point and h follows by quadrature, h(0) = 0.
-The first-order solution, Eq. (13), is D = 1 + eps D1, h = x + eps h1 with
+The first-order solution, Eq. (16), is D = 1 + eps D1, h = x + eps h1 with
 
     D1 = (5/11) gamma G,    h1 = -(1 + 17 gamma / 33) int_0^x G dx.
 """
@@ -46,7 +46,7 @@ def friction_factor(delta, alpha):
 
 
 def first_order(x, G, gamma):
-    """First-order corrections D1, h1 and eta1 = h1 - D1, Eq. (13)."""
+    """First-order corrections D1, h1 and eta1 = h1 - D1, Eq. (16)."""
     R = cumulative_trapezoid(G, x, initial=0.0)
     D1 = 5 / 11 * gamma * G
     h1 = -(1 + 17 / 33 * gamma) * R
@@ -54,7 +54,7 @@ def first_order(x, G, gamma):
 
 
 def solve_full(x, G, eps, alpha):
-    """Exact solution of Eqs. (9)-(10) for given eps: returns D(x) and h(x)."""
+    """Exact solution of Eqs. (10b)-(10c) for given eps: returns D(x) and h(x)."""
     D = np.empty_like(x)
     s = np.empty_like(x)                       # free-surface slope h'
     guess = np.array([1.0, 1.0])

@@ -1,10 +1,10 @@
 """Local equilibrium depth with the friction law of the stratified 1DV k-epsilon model (Appendix D of the paper).
 
-Eqs. (9)-(10) of the paper are algebraic at each x:
+Eqs. (10b)-(10c) of the paper are algebraic at each x (Appendix A):
     sediment:   D = F(delta)^(5/11)
     momentum:   h' (1 + delta) = D^(-10/3) F(delta)
     definition: delta = delta0 D / h',   delta0 = eps G (reference-state value)
-Eliminating D and h' gives  delta = delta0 (1 + delta) F(delta)^(32/33),  solved here for each delta0.
+Eliminating D and h' gives  delta = delta0 (1 + delta) F(delta)^(32/33), Eq. (A7),  solved here for each delta0.
 
 F(delta) of the stratified run (c3 = -0.4, Pr_t = 1) is read from results/kepsilon_sweep.json (written by
 run_sweep.py) and interpolated with a monotone cubic (PCHIP), with F(0) = 1. The first-order shoaling,

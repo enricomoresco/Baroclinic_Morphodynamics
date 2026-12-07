@@ -1,4 +1,4 @@
-"""Fig. 6 of the paper: the coefficient gamma = lim (F - 1)/delta for the closures tested (Appendix D).
+"""Fig. 7 of the paper: the coefficient gamma = lim (F - 1)/delta for the closures tested (Appendix D).
 
 Values, all from stored results:
 - eddy viscosity of fixed shape, linear and parabolic: Eq. (8), verification/equilibrium_model.closure;

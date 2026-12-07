@@ -1,7 +1,7 @@
-"""Analysis of the ROMS equilibrium test: the ROMS numbers of Sec. IV B and Appendix B.
+"""Analysis of the ROMS equilibrium test: the ROMS numbers of Sec. IV B and Appendix C.
 
 Reads roms/runs/*/his.nc (produced by run_equilibrium_test.py) and writes
-results/roms_equilibrium.json, which plot_roms.py uses to draw Fig. 3.
+results/roms_equilibrium.json, which plot_roms.py uses to draw Fig. 4.
 
 Steps
 1. gamma on the fixed-bed twins: median of (F - 1)/delta over 20-80 km on the uniform bed, with F
@@ -12,7 +12,7 @@ Steps
    The sech^2 coefficient changes sign where the imposed local depth change is the equilibrium one
    (k_opt); on the bed without local change it gives gamma = -c_sech2/eps.
 4. Set-up scans (eps = 0.1 and 0.5): zero crossing of the tanh coefficient.
-5. Check of the non-Boussinesq correction on the full first-order bed (Appendix B).
+5. Check of the non-Boussinesq correction on the full first-order bed (Appendix C).
 """
 import json
 
@@ -79,7 +79,7 @@ def setup_fit(eps, runs=RUNS):
 
 
 def profiles(eps, runs=RUNS):
-    """Fig. 3: bed, water level, depth-averaged velocity and bed stress on the ROMS equilibrium bed,
+    """Fig. 4: bed, water level, depth-averaged velocity and bed stress on the ROMS equilibrium bed,
     as departures from the barotropic twin, with the theory (first order, gamma = GAMMA_REF).
     The non-Boussinesq depth anomaly is removed from the water level and the velocity."""
     run = equilibrium_name(eps)
@@ -180,7 +180,7 @@ def main(runs=RUNS):
     out["figure"] = fig
     r, t = fig["roms"], fig["theory"]
     m_u = window_mask(xu)
-    print(f"\nFig. 3, eps = {FIG_EPS}, run {fig['run']} (local {fig['k_local']:.3f}, set-up {fig['f_setup']:.3f}):")
+    print(f"\nFig. 4, eps = {FIG_EPS}, run {fig['run']} (local {fig['k_local']:.3f}, set-up {fig['f_setup']:.3f}):")
     print(f"  set-up at 95 km: ROMS {100 * np.interp(95, fig['x_r_km'], r['surface_m']):.1f} cm, "
           f"theory {100 * np.interp(95, fig['x_r_km'], t['surface_m']):.1f} cm; bed rise at 50 km: ROMS "
           f"{100 * np.interp(50, fig['x_r_km'], r['bed_m']):.1f} cm, theory {100 * np.interp(50, fig['x_r_km'], t['bed_m']):.1f} cm")

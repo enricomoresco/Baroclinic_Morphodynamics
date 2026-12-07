@@ -4,7 +4,7 @@ usage:  python make_run.py NAME EPS [--AD A_D] [--Ah A_h] [--days 3] [--out-days
 
 NAME  run name; the directory is roms/runs/NAME
 EPS   peak ratio of baroclinic to barotropic pressure gradient in the uniform flow,
-      epsilon in Eq. (11) of the paper (0 gives the barotropic twin)
+      epsilon in Eq. (12) of the paper (0 gives the barotropic twin)
 --AD  amplitude (m) of the local depth reduction imposed on the bed, sech^2 shape
 --Ah  half of the cumulative rise (m) of bed and free surface, tanh shape
 --mouth  level (default): Flather condition on the discharge at the mouth, mean sea level held at zero;
@@ -24,7 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent          # .../roms
 
-# ---- physical set-up (Sec. IV B and Appendix B of the paper)
+# ---- physical set-up (Sec. IV B and Appendix C of the paper)
 D0, U = 10.0, 1.0                     # uniform-flow depth (m) and river velocity (m/s)
 ZOB = 0.001                           # bed roughness length z0 (m)
 KAPPA, G = 0.41, 9.81
